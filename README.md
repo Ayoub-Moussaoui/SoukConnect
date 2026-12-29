@@ -15,7 +15,7 @@ Projet fil rouge du module M114 · Développement web et génie logiciel (INNIA,
 git clone https://github.com/Ayoub-Moussaoui/SoukConnect.git
 cd SoukConnect
 python3 -m venv .venv
-# Windows (PowerShell) : source .venv/bin/activate
+# Windows (PowerShell) : .venv\Scripts\Activate.ps1
 # Linux / macOS        : source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
