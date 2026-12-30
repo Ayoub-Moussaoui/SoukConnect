@@ -62,3 +62,22 @@ def test_la_moyenne_est_arrondie_au_dixieme(youssef, huile):
     for client, note in [(youssef, 5), (fatima, 4), (amine, 4)]:
         service.publier(client, huile, note, "", [commande_livree(client, huile)])
     assert service.note_moyenne(huile) == Decimal("4.3")
+
+
+def test_la_commande_livree_d_un_autre_client_ne_compte_pas(youssef, huile):
+    amine = Client("Amine", "amine@example.ma", "Settat")
+    with pytest.raises(AvisRefuse, match="reçu"):
+        ServiceAvis().publier(youssef, huile, 5, "", [commande_livree(amine, huile)])
+
+
+def test_un_commentaire_trop_long_est_refuse(youssef, huile):
+    with pytest.raises(AvisRefuse, match="500"):
+        ServiceAvis().publier(youssef, huile, 5, "a" * 501, [commande_livree(youssef, huile)])
+
+
+def test_un_client_ne_compte_que_pour_un_signalement(youssef, huile):
+    service = ServiceAvis()
+    avis = service.publier(youssef, huile, 2, "Moyen", [commande_livree(youssef, huile)])
+    for _ in range(3):
+        service.signaler(avis, Client("Amine", "amine@example.ma", "Settat"))
+    assert service.avis_visibles(huile) == [avis]
