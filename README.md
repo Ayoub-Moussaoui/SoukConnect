@@ -79,6 +79,14 @@ Patterns utilisés : Strategy (remises, livraison, générateur de l'assistant),
 Recherche des passages par TF-IDF dans `donnees/faq/`, puis réponse extractive citant sa source ; refus poli sous un seuil de pertinence ; passages contenant des instructions filtrés (injection de prompt). Option : générateur local Ollama (`GenerateurOllama`), aucune donnée ne quitte le poste.
 Évaluation sur 15 questions de référence : hit@1 = 93 %, hit@3 = 100 % (seuils vérifiés par `tests/test_assistant.py`).
 
+## Qualité
+
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=Ayoub-Moussaoui_SoukConnect&metric=alert_status)](https://sonarcloud.io/summary/overall?id=Ayoub-Moussaoui_SoukConnect)
+
+Chaque pull request passe le lint, les tests et l'analyse SonarQube Cloud. État au 30 décembre 2026 : Quality Gate réussie, 97,8 % de couverture, aucun problème ouvert.
+
+![Tableau de bord SonarQube Cloud](docs/mesures/sonarqube.png)
+
 ## Limites connues
 
 - Données en mémoire : tout est perdu au redémarrage (une base PostgreSQL viendrait derrière les dépôts).
