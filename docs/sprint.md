@@ -23,12 +23,13 @@ Tests verts (un par scénario) · lint propre · CI verte · Quality Gate réuss
 
 | Membre | Hier / depuis le début | Aujourd'hui / d'ici la fin | Blocage |
 |---|---|---|---|
-| | | | |
+| Ayoub | Sprint préparé, `main` protégée, une branche et une pull request par story (US-31 à US-36) | Résoudre le conflit du README, fusionner l'US-34, étiqueter `tp7` | Pas de relecteur : je travaille seul |
 
 ## Rétrospective
 
 | Commencer | Arrêter | Continuer |
 |---|---|---|
-| | | |
+| Trouver un relecteur avant de fusionner | Fusionner sans relecture | Écrire les tests d'acceptation avant le code |
+| Configurer SonarQube dès le TP6 | Pousser sur `main` avant la fin de la CI (US-34) | Une branche et une pull request par story |
 
 Indicateur DORA du sprint : nombre de fusions sur `main` pendant la séance = 7 (préparation du sprint et six user stories)
