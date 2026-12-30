@@ -43,6 +43,8 @@ python -m pip install -r requirements.txt
 | les tests et la couverture | `python -m pytest --cov --cov-report=html` | `htmlcov/index.html` |
 | l'application | `uvicorn soukconnect.api:app --reload` | http://127.0.0.1:8000/ |
 | la documentation de l'API | (application lancée) | http://127.0.0.1:8000/docs |
+| l'évaluation de l'assistant | `python -m mesures.evaluer_assistant` | |
+| les mesures du TP5 | `python -m mesures.bench_tp5` | `docs/mesures/` |
 
 Avec Docker, sans installer Python :
 
@@ -50,8 +52,6 @@ Avec Docker, sans installer Python :
 docker build -t soukconnect .
 docker run -p 8000:8000 soukconnect
 ```
-| l'évaluation de l'assistant | `python -m mesures.evaluer_assistant` | |
-| les mesures du TP5 | `python -m mesures.bench_tp5` | `docs/mesures/` |
 
 ## API REST (`/api/v1`)
 
