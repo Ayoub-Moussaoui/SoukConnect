@@ -46,6 +46,13 @@ python -m pip install -r requirements.txt
 | l'évaluation de l'assistant | `python -m mesures.evaluer_assistant` | |
 | les mesures du TP5 | `python -m mesures.bench_tp5` | `docs/mesures/` |
 
+Avec Docker, sans installer Python :
+
+```bash
+docker build -t soukconnect .
+docker run -p 8000:8000 soukconnect
+```
+
 ## API REST (`/api/v1`)
 
 | Méthode | Ressource | Action | Succès | Erreurs |
