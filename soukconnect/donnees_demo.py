@@ -14,6 +14,7 @@ from soukconnect.cooperative import Cooperative
 from soukconnect.depots import DepotCommandes, DepotPaniers
 from soukconnect.evenements import Evenements
 from soukconnect.fabrique_paiement import MoyenPaiementFactory
+from soukconnect.livraison import LivraisonParVille
 from soukconnect.paiement import PasserelleSimulee
 from soukconnect.produit import Produit, ProduitEnStock, ProduitNumerique, ProduitSurMesure
 from soukconnect.service_catalogue import ServiceCatalogue
@@ -81,7 +82,7 @@ def creer_etat_demo() -> Etat:
         catalogue=ServiceCatalogue(catalogue, categories),
         paniers=DepotPaniers(),
         commandes=commandes,
-        service_commande=ServiceCommande(commandes, evenements),
+        service_commande=ServiceCommande(commandes, evenements, LivraisonParVille()),
         paiements=MoyenPaiementFactory(PasserelleSimulee()),
         assistant=AssistantClient.depuis_dossier(DOSSIER_FAQ),
         alertes=alertes,

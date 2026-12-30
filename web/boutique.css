@@ -1,67 +1,148 @@
+/* Zellige de Safi : cobalt et safran sur un blanc d'émail. */
+@font-face { font-family: "Reem Kufi"; src: url("polices/reem-kufi.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Readex Pro"; src: url("polices/readex-pro.woff2") format("woff2"); font-weight: 160 700; font-display: swap; }
+
 :root {
-  --vert: #1f6f5c;
-  --vert-clair: #e7f3ef;
-  --sable: #f7f3ec;
-  --texte: #1d2521;
-  --gris: #5b6660;
-  --erreur: #a12a2a;
-  --rayon: 10px;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: var(--texte);
-  background: var(--sable);
+  --cobalt: #1d3fae;
+  --nuit: #14235c;
+  --safran: #f4b42c;
+  --email: #f5f8fd;
+  --brume: #dce5f7;
+  --gris: #52608a;
+  --erreur: #a8231c;
+  --marge: clamp(1rem, 4vw, 4rem);
+  /* Étoile à huit branches (khatam) : deux carrés superposés, l'un tourné de 45° */
+  --etoile: polygon(50.00% 0.00%, 64.65% 14.64%, 85.36% 14.64%, 85.36% 35.35%, 100.00% 50.00%, 85.36% 64.65%, 85.36% 85.36%, 64.65% 85.36%, 50.00% 100.00%, 35.35% 85.36%, 14.64% 85.36%, 14.64% 64.65%, 0.00% 50.00%, 14.64% 35.35%, 14.64% 14.64%, 35.35% 14.64%);
+  font-family: "Readex Pro", system-ui, sans-serif;
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--nuit);
+  background: var(--email);
+  scroll-behavior: smooth;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-[hidden] { display: none; } /* l'attribut hidden l'emporte sur « label { display: grid } » */
+[hidden] { display: none !important; } /* l'attribut hidden l'emporte sur « label { display: grid } » */
 body { margin: 0; }
+h1, h2, .marque { font-family: "Reem Kufi", system-ui, sans-serif; font-weight: 600; line-height: 1.1; word-spacing: 0.1em; text-wrap: balance; }
+h2 { margin: 0; font-size: clamp(1.9rem, 3.5vw, 2.75rem); scroll-margin-block-start: 6rem; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--safran); outline-offset: 3px; }
 
-.entete { background: var(--vert); color: #fff; padding-block: 1.25rem; padding-inline: 1.5rem; }
-.entete h1 { margin: 0; font-size: 1.6rem; }
-.entete p { margin-block: 0.25rem 0; opacity: 0.9; }
+.evitement { position: absolute; inset-block-start: -5rem; background: #fff; padding: 0.75rem 1rem; z-index: 3; }
+.evitement:focus { inset-block-start: 0; }
 
-.mise-en-page {
-  display: grid;
-  gap: 1.5rem;
-  padding: 1.5rem;
-  grid-template-columns: 1fr;
-  max-inline-size: 1200px;
-  margin-inline: auto;
-}
-@media (min-width: 900px) {
-  .mise-en-page { grid-template-columns: 2fr 1fr; }
-}
+/* --- Contrôles --- */
+label { display: grid; gap: 0.3rem; font-size: 0.875rem; color: var(--gris); }
+button, input, select { font: inherit; }
+input, select { inline-size: 100%; block-size: 3rem; padding-inline: 0.75rem; font-size: 1rem; color: var(--nuit); background: #fff; border: 1px solid #8794bd; border-radius: 4px; }
+input::placeholder { color: #69769f; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+.bouton { min-block-size: 2.75rem; padding: 0.6rem 1.25rem; font-weight: 500; text-decoration: none; color: #fff; background: var(--cobalt); border: 1px solid var(--cobalt); border-radius: 4px; }
+.bouton:hover { background: var(--nuit); }
+.bouton.safran { color: var(--nuit); background: var(--safran); border-color: var(--safran); }
+.bouton.safran:hover { background: #ffc750; }
+.bouton.discret { color: var(--cobalt); background: transparent; }
+.bouton.discret:hover { background: var(--brume); }
 
-.filtres { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin-block-end: 1rem; }
-label { display: grid; gap: 0.25rem; font-size: 0.9rem; color: var(--gris); }
-input, select, button { font: inherit; padding: 0.5rem 0.65rem; border-radius: 8px; border: 1px solid #c9d1cc; }
-button { background: var(--vert); color: #fff; border-color: var(--vert); cursor: pointer; }
-button:hover { filter: brightness(1.1); }
-button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #f0b429; outline-offset: 2px; }
-button:disabled { background: #9aa59f; border-color: #9aa59f; cursor: not-allowed; }
+/* --- En-tête --- */
+.entete { position: sticky; inset-block-start: 0; z-index: 2; display: flex; align-items: center; gap: 1.5rem; padding: 0.8rem var(--marge); color: #fff; background: var(--nuit); }
+.marque { font-size: 1.5rem; text-decoration: none; margin-inline-end: auto; }
+.entete nav { display: flex; gap: 1.5rem; }
+.entete nav a { text-decoration: none; }
+.entete nav a:hover { text-decoration: underline; text-underline-offset: 0.35em; }
+.bouton-panier { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.5rem 0.4rem 0.9rem; font-weight: 500; color: var(--nuit); background: #fff; border: 0; border-radius: 4px; }
+.bouton-panier span { display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; font-size: 0.85rem; background: var(--safran); clip-path: var(--etoile); }
 
-.grille { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-.carte { background: #fff; border-radius: var(--rayon); padding: 1rem; display: grid; gap: 0.4rem; box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
-.carte h3 { margin: 0; font-size: 1rem; }
-.carte .cooperative { margin: 0; font-size: 0.85rem; color: var(--gris); }
-.carte .prix { margin: 0; font-weight: 700; font-size: 1.1rem; color: var(--vert); }
-.badge { justify-self: start; font-size: 0.75rem; background: var(--vert-clair); color: var(--vert); padding-block: 0.1rem; padding-inline: 0.5rem; border-radius: 999px; }
+/* --- Accueil --- */
+.accueil { display: grid; grid-template-columns: 1fr 1.35fr; gap: clamp(1.5rem, 4vw, 4rem); padding-inline-start: var(--marge); color: #fff; background: var(--cobalt); overflow: hidden; }
+.accueil-texte { align-self: center; padding-block: 2rem; }
+.accueil h1 { margin: 0 0 1.25rem; font-size: clamp(2.3rem, 4vw, 4.25rem); }
+.accueil p { max-inline-size: 38ch; margin: 0 0 2rem; font-size: 1.15rem; }
+.accueil .bouton { display: inline-block; }
+.zellige { display: grid; grid-template-columns: repeat(3, 1fr); align-content: center; background: var(--safran); }
+.carreau { position: relative; aspect-ratio: 1; padding: 0; color: var(--nuit); background: #fff; border: 0; clip-path: var(--etoile); }
+.carreau img { position: absolute; inset: 3.5%; inline-size: 93%; block-size: 93%; object-fit: cover; clip-path: var(--etoile); transition: scale 0.25s; }
+.carreau span { position: absolute; inset-inline: 0; inset-block-end: 19%; margin-inline: auto; inline-size: fit-content; padding: 0.15rem 0.7rem; font-weight: 500; font-size: clamp(0.8rem, 1.3vw, 1rem); background: #fff; border-radius: 2px; }
+.carreau:hover img { scale: 0.94; }
+.carreau[aria-pressed="true"], .carreau:focus-visible { background: var(--nuit); outline: 0; }
+.carreau[aria-pressed="true"] span, .carreau:focus-visible span { color: #fff; background: var(--nuit); }
+.carreau[aria-pressed="true"] img, .carreau:focus-visible img { scale: 0.92; }
 
-.colonne { display: grid; gap: 1.5rem; align-content: start; }
-.carte-bloc { background: #fff; border-radius: var(--rayon); padding: 1rem 1.25rem; box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
-.carte-bloc h2 { margin-block-start: 0; }
-.carte-bloc form { display: grid; gap: 0.75rem; }
-.lignes { list-style: none; padding: 0; margin: 0 0 0.5rem; display: grid; gap: 0.5rem; }
-.lignes li { display: flex; justify-content: space-between; gap: 0.5rem; align-items: center; }
-.lignes button { padding: 0.2rem 0.5rem; background: #fff; color: var(--erreur); border-color: var(--erreur); }
-.total { border-block-start: 1px solid #e3e7e4; padding-block-start: 0.5rem; }
+/* --- Catalogue --- */
+.catalogue { padding: clamp(2.5rem, 6vw, 5rem) var(--marge); max-inline-size: 90rem; margin-inline: auto; }
+.filtres { display: grid; grid-template-columns: 2fr 1.5fr 1fr auto auto; gap: 0.75rem; align-items: end; margin-block: 1.5rem 0.5rem; }
+.filtres .bouton, #form-assistant .bouton { block-size: 3rem; }
+.grille { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); }
+.carte { display: flex; flex-direction: column; gap: 0.2rem; padding: 0 1rem 1rem; background: #fff; border: 1px solid #c3cde6; border-radius: 4px; overflow: hidden; }
+.photo { inline-size: calc(100% + 2rem); max-inline-size: none; margin-inline: -1rem; aspect-ratio: 4 / 3; object-fit: cover; background: var(--brume); }
+.carte h3 { margin: 0.75rem 0 0; font-size: 1.1rem; font-weight: 500; line-height: 1.3; }
+.carte p { margin: 0; }
+.carte .cooperative { font-size: 0.9rem; color: var(--gris); }
+.carte .etat { font-size: 0.9rem; }
+.carte .etat.bas { align-self: start; padding-inline: 0.4rem; background: var(--safran); border-radius: 2px; }
+.achat { margin-block-start: auto; padding-block-start: 0.6rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.achat .prix { font-family: "Reem Kufi", system-ui, sans-serif; font-size: 1.4rem; font-weight: 600; color: var(--cobalt); white-space: nowrap; }
+.achat .bouton { padding: 0.5rem 1rem; }
+.achat .bouton:disabled { color: var(--gris); background: var(--brume); border-color: var(--brume); }
 
-.message { min-block-size: 1.2em; margin-block: 0.5rem; }
+/* --- Assistant --- */
+.assistant { display: grid; grid-template-columns: 1fr 1.4fr; gap: 2rem clamp(2rem, 6vw, 6rem); padding: clamp(2.5rem, 6vw, 5rem) var(--marge); background: var(--brume); }
+.assistant p { max-inline-size: 60ch; }
+#form-assistant { display: grid; grid-template-columns: 1fr auto; gap: 0.75rem; align-items: end; }
+.exemples { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-block-start: 0.75rem; }
+.exemples button { padding: 0.25rem 0; font-size: 0.9rem; color: var(--cobalt); background: none; border: 0; text-decoration: underline; text-underline-offset: 0.25em; }
+.reponse:not(:empty) { margin-block-start: 1.25rem; padding: 0.25rem 1.25rem; background: #fff; border-radius: 4px; }
+.reponse .sources { font-size: 0.875rem; color: var(--gris); }
+
+/* --- Panier : <dialog> gère le focus et la touche Échap --- */
+.panier { inline-size: min(27rem, 100%); max-inline-size: none; block-size: 100dvh; max-block-size: none; margin: 0 0 0 auto; padding: 1.5rem; color: inherit; background: #fff; border: 0; overflow-y: auto; }
+.panier::backdrop { background: rgb(20 35 92 / 0.6); }
+.panier[open] { animation: glisser 0.25s ease-out; }
+@keyframes glisser { from { translate: 100% 0; } }
+.panier-entete { display: flex; justify-content: space-between; align-items: center; }
+.historique { display: flex; gap: 0.5rem; margin-block: 1rem; }
+.historique button, .quantites button { padding: 0.25rem 0.7rem; color: var(--cobalt); background: #fff; border: 1px solid var(--cobalt); border-radius: 4px; }
+.historique button:disabled { color: var(--gris); border-color: #c3cde6; }
+.lignes { list-style: none; padding: 0; margin: 0; }
+.lignes li { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 0.75rem; align-items: center; padding-block: 0.9rem; border-block-start: 1px solid var(--brume); }
+.lignes strong { font-weight: 500; text-align: end; }
+.quantites { display: flex; gap: 0.6rem; align-items: center; }
+.quantites span { min-inline-size: 2ch; text-align: center; }
+.lignes .retirer { justify-self: end; padding: 0; color: var(--erreur); background: none; border: 0; text-decoration: underline; text-underline-offset: 0.25em; }
+.total { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem; margin: 0 0 1.5rem; padding-block-start: 0.9rem; border-block-start: 1px solid var(--brume); }
+.total dd { margin: 0; text-align: end; }
+.total :nth-last-child(-n+2) { font-size: 1.25rem; font-weight: 500; }
+#form-commande { display: grid; gap: 0.9rem; }
+
+.message { margin-block: 0.75rem; }
+.message:empty { display: none; }
 .message.erreur { color: var(--erreur); }
-.reponse { margin-block-start: 0.75rem; }
-.reponse .sources { font-size: 0.8rem; color: var(--gris); }
 
-.pied { text-align: center; color: var(--gris); padding: 1.5rem; font-size: 0.85rem; }
+.avis-ajout { position: fixed; inset-block-end: 1.25rem; inset-inline: 1rem; z-index: 2; margin-inline: auto; inline-size: fit-content; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: center; padding: 0.8rem 1.25rem; color: #fff; background: var(--nuit); border-radius: 4px; }
+.avis-ajout button { padding: 0; font-weight: 500; color: var(--safran); background: none; border: 0; text-decoration: underline; text-underline-offset: 0.25em; }
 
+.pied { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding: 1.5rem var(--marge); font-size: 0.875rem; color: #fff; background: var(--nuit); }
+.pied p { margin: 0; }
+.pied a + a { margin-inline-start: 1.25rem; }
+
+@media (max-width: 900px) {
+  .accueil { grid-template-columns: 1fr; gap: 0; padding-inline: 0; }
+  .accueil-texte { padding: 2.5rem var(--marge); }
+  .filtres { grid-template-columns: 1fr 1fr; }
+  .filtres label:first-child { grid-column: 1 / -1; }
+  .assistant { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .entete nav { display: none; }
+  .grille { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .carte { padding: 0 0.75rem 0.75rem; }
+  .photo { inline-size: calc(100% + 1.5rem); margin-inline: -0.75rem; }
+  .achat { flex-wrap: wrap; }
+  .achat .bouton { inline-size: 100%; }
+}
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none; animation: none; }
+  :root { scroll-behavior: auto; }
+  *, .panier[open] { transition: none; animation: none; }
 }

@@ -17,6 +17,8 @@ Projet fil rouge du module M114 · Développement web et génie logiciel (INNIA,
 - US-34 · Liste de favoris (50 produits au plus)
 - US-35 · Export des ventes d'une coopérative, en CSV ou en résumé
 - US-36 · Livraison à 25 DH à Casablanca et à Rabat
+- Panier : quantités, annuler et rétablir, frais de livraison annoncés avant la commande
+- Interface : catégories en zellige et photos libres de droits ([crédits](web/images/CREDITS.md))
 
 ## Choix de la pile pour le TP8 (mini-ADR)
 
@@ -53,7 +55,11 @@ python -m pip install -r requirements.txt
 | GET | `/categories` | Arbre des catégories | 200 | |
 | POST | `/paniers` | Créer un panier | 201 | |
 | POST | `/paniers/{id}/lignes` | Ajouter un produit | 200 | 404, 409 stock, 422 |
+| PUT | `/paniers/{id}/lignes/{sku}` | Changer la quantité | 200 | 404, 409 stock, 422 |
 | DELETE | `/paniers/{id}/lignes/{sku}` | Retirer un produit | 200 | 404 |
+| POST | `/paniers/{id}/annulation` | Annuler la dernière action | 200 | 404 |
+| POST | `/paniers/{id}/retablissement` | Rétablir l'action annulée | 200 | 404 |
+| PUT | `/paniers/{id}/client` | Coordonnées et ville de livraison | 200 | 400, 404 |
 | POST | `/commandes` | Commander et payer | 201 | 400, 402 refus, 409 |
 | GET | `/commandes/{numero}` | Détail (en-tête `X-Client-Email`) | 200 | 403, 404 |
 | POST | `/commandes/{numero}/expedition` | Expédier (back-office) | 200 | 409 |

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import uuid
 
+from soukconnect.actions_panier import Historique
 from soukconnect.client import Client
 from soukconnect.commande import Commande
 from soukconnect.exceptions import ErreurSoukConnect
@@ -20,12 +21,14 @@ class RessourceIntrouvable(ErreurSoukConnect):
 class DepotPaniers:
     def __init__(self) -> None:
         self._paniers: dict[str, Panier] = {}
+        self._historiques: dict[str, Historique] = {}
 
     def creer(self, client: Client) -> tuple[str, Panier]:
         # Identifiant aléatoire : impossible de deviner le panier d'un autre client
         identifiant = uuid.uuid4().hex
         panier = Panier(client)
         self._paniers[identifiant] = panier
+        self._historiques[identifiant] = Historique()
         return identifiant, panier
 
     def obtenir(self, identifiant: str) -> Panier:
@@ -33,6 +36,11 @@ class DepotPaniers:
             return self._paniers[identifiant]
         except KeyError:
             raise RessourceIntrouvable(f"Panier {identifiant} introuvable") from None
+
+    def historique(self, identifiant: str) -> Historique:
+        """Les actions annulables de ce panier (pattern Command)."""
+        self.obtenir(identifiant)  # RessourceIntrouvable si le panier n'existe pas
+        return self._historiques[identifiant]
 
 
 class DepotCommandes:

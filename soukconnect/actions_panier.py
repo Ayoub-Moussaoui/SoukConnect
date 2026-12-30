@@ -89,6 +89,11 @@ class Historique:
         self._annulables.empiler(action)
         return action.description
 
+    def vider(self) -> None:
+        """Oublie tout : après une commande, il n'y a plus rien à annuler dans le panier."""
+        self._annulables.vider()
+        self._retablissables.vider()
+
     def peut_annuler(self) -> bool:
         return not self._annulables.est_vide()
 
