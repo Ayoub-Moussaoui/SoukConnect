@@ -6,7 +6,7 @@ from datetime import date
 from decimal import Decimal
 
 from soukconnect.exceptions import ErreurSoukConnect
-from soukconnect.outils import arrondir
+from soukconnect.outils import arrondir, formater_prix
 
 MOTIF_CODE = re.compile(r"[A-Z0-9]{3,20}")
 POURCENTAGE_MAXIMUM = 50
@@ -21,6 +21,7 @@ class CodePromo:
     code: str
     pourcentage: int
     expire_le: date | None = None  # dernier jour de validité, compris
+    montant_minimum: Decimal = Decimal("0")
 
     def __post_init__(self) -> None:
         # dataclass figée : object.__setattr__ est le seul moyen de normaliser le champ
@@ -33,4 +34,8 @@ class CodePromo:
     def remise(self, sous_total: Decimal, aujourd_hui: date) -> Decimal:
         if self.expire_le is not None and aujourd_hui > self.expire_le:
             raise CodePromoInvalide(f"Le code {self.code} est expiré")
+        if sous_total < self.montant_minimum:
+            raise CodePromoInvalide(
+                f"Le code {self.code} exige un minimum de {formater_prix(self.montant_minimum)}"
+            )
         return arrondir(sous_total * self.pourcentage / 100)
