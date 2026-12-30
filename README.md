@@ -45,10 +45,14 @@ IA.md          journal d'utilisation de l'IA
 - [x] TP4 · Structures linéaires
 - [x] TP5 · Arbres et complexité
 - [x] TP6 · Tests et qualité
-- [ ] TP7 · Travail collaboratif
+- [x] TP7 · Travail collaboratif
 - [ ] TP8 · API web et volet IA
 
 ## Fonctionnalités
 
+- US-31 · Avis des clients livrés, masqués après trois signalements
+- US-32 · Alerte à la coopérative quand il reste moins de 5 unités
 - US-33 · Recherche par mots-clés, sans accents ni majuscules
 - US-34 · Liste de favoris (50 produits au plus)
+- US-35 · Export des ventes d'une coopérative, en CSV ou en résumé
+- US-36 · Livraison à 25 DH à Casablanca et à Rabat
