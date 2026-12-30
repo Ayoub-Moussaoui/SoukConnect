@@ -4,17 +4,41 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="SoukConnect : les produits des coopératives d'artisans marocains, en direct.">
-  <title>SoukConnect · Coopératives d'artisans</title>
+  <title>SoukConnect, la boutique des coopératives marocaines</title>
   <link rel="icon" href="data:,">
+  <link rel="preload" href="polices/reem-kufi.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="boutique.css">
 </head>
 <body>
+  <a class="evitement" href="#titre-catalogue">Aller au catalogue</a>
+
   <header class="entete">
-    <h1>SoukConnect</h1>
-    <p>Les coopératives d'artisans marocains, en ligne.</p>
+    <a class="marque" href="/">SoukConnect</a>
+    <nav aria-label="Navigation principale">
+      <a href="#titre-catalogue">Catalogue</a>
+      <a href="#titre-assistant">Poser une question</a>
+    </nav>
+    <button type="button" id="ouvrir-panier" class="bouton-panier">Panier <span id="nombre-articles">0</span></button>
   </header>
 
-  <main class="mise-en-page">
+  <main>
+    <section class="accueil" aria-labelledby="titre-accueil">
+      <div class="accueil-texte">
+        <h1 id="titre-accueil">Achetez directement aux coopératives du Maroc</h1>
+        <p>Huile d'argan d'Essaouira, poterie de Safi, tapis d'Azilal et cuir de Fès, livrés dans tout le pays.</p>
+        <a class="bouton safran" href="#titre-catalogue">Voir le catalogue</a>
+      </div>
+      <!-- Zellige : des étoiles à huit branches qui se touchent dessinent des croix entre elles -->
+      <div class="zellige" id="zellige" role="group" aria-label="Choisir une catégorie">
+        <button type="button" class="carreau" data-categorie="Poterie"><img src="images/POT-12.jpg" alt=""><span>Poterie</span></button>
+        <button type="button" class="carreau" data-categorie="Tapis"><img src="images/TAP-01.jpg" alt=""><span>Tapis</span></button>
+        <button type="button" class="carreau" data-categorie="Huiles"><img src="images/ARG-250.jpg" alt=""><span>Huiles</span></button>
+        <button type="button" class="carreau" data-categorie="Maroquinerie"><img src="images/CUI-07.jpg" alt=""><span>Cuir</span></button>
+        <button type="button" class="carreau" data-categorie="Amlou"><img src="images/ARG-310.jpg" alt=""><span>Amlou</span></button>
+        <button type="button" class="carreau" data-categorie="Ateliers en ligne"><img src="images/ATL-01.jpg" alt=""><span>Ateliers</span></button>
+      </div>
+    </section>
+
     <section class="catalogue" aria-labelledby="titre-catalogue">
       <h2 id="titre-catalogue">Catalogue</h2>
       <form id="filtres" class="filtres">
@@ -23,52 +47,100 @@
           <select name="categorie"><option value="">Toutes</option></select>
         </label>
         <label>Prix maximum (DH) <input type="number" name="prixMax" min="0" step="10"></label>
-        <button type="submit">Filtrer</button>
+        <button type="submit" class="bouton">Filtrer</button>
+        <button type="reset" class="bouton discret">Tout afficher</button>
       </form>
       <p id="message-catalogue" class="message" aria-live="polite"></p>
       <ul id="produits" class="grille"></ul>
     </section>
 
-    <aside class="colonne">
-      <section aria-labelledby="titre-panier" class="carte-bloc">
-        <h2 id="titre-panier">Panier</h2>
-        <ul id="lignes-panier" class="lignes"></ul>
-        <p class="total">Sous-total : <strong id="sous-total">0,00 DH</strong></p>
-        <form id="form-commande">
-          <label>Moyen de paiement
-            <select name="moyen" id="moyen">
-              <option value="livraison">À la livraison</option>
-              <option value="carte">Carte bancaire</option>
-              <option value="virement">Virement</option>
-              <option value="mobile">Paiement mobile</option>
-            </select>
-          </label>
-          <label id="champ-carte" hidden>Numéro de carte
-            <input name="numero_carte" inputmode="numeric" autocomplete="cc-number" placeholder="4111 1111 1111 1111">
-          </label>
-          <label id="champ-telephone" hidden>Téléphone
-            <input name="telephone" inputmode="tel" placeholder="06 12 34 56 78">
-          </label>
-          <button type="submit">Commander</button>
-        </form>
-        <p id="message-commande" class="message" aria-live="polite"></p>
-      </section>
-
-      <section aria-labelledby="titre-assistant" class="carte-bloc">
-        <h2 id="titre-assistant">Assistant client</h2>
+    <section class="assistant" aria-labelledby="titre-assistant">
+      <div>
+        <h2 id="titre-assistant">Une question avant d'acheter ?</h2>
+        <p>L'assistant cherche la réponse dans les documents de la boutique et cite sa source.</p>
+      </div>
+      <div>
         <form id="form-assistant">
           <label>Votre question
             <input name="question" required minlength="3" maxlength="300" placeholder="Puis-je retourner un tapis ?">
           </label>
-          <button type="submit">Demander</button>
+          <button type="submit" class="bouton">Demander</button>
         </form>
+        <div class="exemples" id="exemples">
+          <button type="button">Combien coûte la livraison ?</button>
+          <button type="button">Puis-je payer en espèces ?</button>
+          <button type="button">Puis-je retourner un tapis ?</button>
+        </div>
         <div id="reponse-assistant" class="reponse" aria-live="polite"></div>
-      </section>
-    </aside>
+      </div>
+    </section>
   </main>
 
+  <dialog id="panier" class="panier" aria-labelledby="titre-panier">
+    <div class="panier-entete">
+      <h2 id="titre-panier">Panier</h2>
+      <button type="button" id="fermer-panier" class="bouton discret">Fermer</button>
+    </div>
+    <div class="historique">
+      <button type="button" id="annuler" disabled>↶ Annuler</button>
+      <button type="button" id="retablir" disabled>↷ Rétablir</button>
+    </div>
+    <ul id="lignes-panier" class="lignes"></ul>
+    <p id="message-panier" class="message" aria-live="polite"></p>
+    <dl class="total">
+      <dt>Sous-total</dt><dd id="sous-total">0,00 DH</dd>
+      <dt>Livraison</dt><dd id="frais-livraison">0,00 DH</dd>
+      <dt>Total</dt><dd id="total">0,00 DH</dd>
+    </dl>
+    <form id="form-commande">
+      <label>Nom
+        <input name="nom" required autocomplete="name" placeholder="Salma Alaoui">
+      </label>
+      <label>E-mail
+        <input name="email" type="email" required autocomplete="email" placeholder="salma@example.ma">
+      </label>
+      <label>Ville de livraison
+        <select name="ville" id="ville">
+          <option>Agadir</option>
+          <option selected>Casablanca</option>
+          <option>Essaouira</option>
+          <option>Fès</option>
+          <option>Marrakech</option>
+          <option>Meknès</option>
+          <option>Oujda</option>
+          <option>Rabat</option>
+          <option>Settat</option>
+          <option>Tanger</option>
+        </select>
+      </label>
+      <label>Moyen de paiement
+        <select name="moyen" id="moyen">
+          <option value="livraison">À la livraison</option>
+          <option value="carte">Carte bancaire</option>
+          <option value="virement">Virement</option>
+          <option value="mobile">Paiement mobile</option>
+        </select>
+      </label>
+      <label id="champ-carte" hidden>Numéro de carte
+        <input name="numero_carte" inputmode="numeric" autocomplete="cc-number" placeholder="4111 1111 1111 1111">
+      </label>
+      <label id="champ-telephone" hidden>Téléphone
+        <input name="telephone" inputmode="tel" placeholder="06 12 34 56 78">
+      </label>
+      <button type="submit" class="bouton">Commander</button>
+    </form>
+    <p id="message-commande" class="message" aria-live="polite"></p>
+  </dialog>
+
+  <div id="avis-ajout" class="avis-ajout" role="status" hidden>
+    <span id="texte-ajout"></span>
+    <button type="button" id="annuler-ajout">Annuler</button>
+    <button type="button" id="voir-panier">Voir le panier</button>
+  </div>
+
   <footer class="pied">
-    <p>Projet M114 · INNIA · Université Hassan 1er, Settat · API documentée sur <a href="/docs">/docs</a></p>
+    <p>Projet M114, INNIA, Université Hassan 1er, Settat. Les produits et les coopératives sont fictifs.</p>
+    <p><a href="/docs">Documentation de l'API</a> <a href="images/CREDITS.md">Crédits des photos</a></p>
   </footer>
   <script src="boutique.js" type="module"></script>
 </body>

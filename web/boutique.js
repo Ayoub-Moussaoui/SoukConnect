@@ -52,47 +52,118 @@ async function obtenirPanier() {
   return panier;
 }
 
+// Toute action sur le panier passe ici : on affiche le panier renvoyé, ou l'erreur de l'API.
+async function agirSurPanier(chemin, method, corps) {
+  try {
+    const panier = await obtenirPanier();
+    const body = corps && JSON.stringify(corps);
+    afficherPanier(await appeler(`/paniers/${panier.id}${chemin}`, { method, body }));
+    annoncer(""); // « ajouté au panier » n'est plus forcément vrai
+    afficherMessage("message-panier", "");
+    return true;
+  } catch (erreur) {
+    afficherMessage("message-panier", erreur.message, true);
+    return false;
+  }
+}
+
+// Bandeau en bas de l'écran : visible où que l'on soit dans le catalogue.
+function annoncer(texte, annulable = false) {
+  document.getElementById("texte-ajout").textContent = texte;
+  document.getElementById("annuler-ajout").hidden = !annulable;
+  document.getElementById("avis-ajout").hidden = !texte;
+}
+
+function ouvrirPanier() {
+  annoncer("");
+  document.getElementById("panier").showModal();
+}
+
+function boutonPanier(texte, description, action) {
+  const bouton = element("button", texte);
+  bouton.type = "button";
+  bouton.setAttribute("aria-label", description);
+  bouton.addEventListener("click", action);
+  return bouton;
+}
+
+function lignePanier(ligne) {
+  const chemin = `/lignes/${ligne.sku}`;
+  const changer = (quantite) => () => agirSurPanier(chemin, "PUT", { quantite });
+  const retirer = () => agirSurPanier(chemin, "DELETE");
+  const item = element("li");
+  const quantites = element("div", "", "quantites");
+  quantites.append(
+    boutonPanier("−", `Diminuer la quantité de ${ligne.nom}`, ligne.quantite > 1 ? changer(ligne.quantite - 1) : retirer),
+    element("span", String(ligne.quantite)),
+    boutonPanier("+", `Augmenter la quantité de ${ligne.nom}`, changer(ligne.quantite + 1)),
+  );
+  const boutonRetirer = boutonPanier("Retirer", `Retirer ${ligne.nom}`, retirer);
+  boutonRetirer.className = "retirer";
+  item.append(element("span", ligne.nom, "nom"), element("strong", formaterDH(ligne.sous_total)), quantites, boutonRetirer);
+  return item;
+}
+
 function afficherPanier(panier) {
   const liste = document.getElementById("lignes-panier");
-  liste.replaceChildren();
-  if (panier.lignes.length === 0) liste.append(element("li", "Votre panier est vide."));
-  for (const ligne of panier.lignes) {
-    const item = element("li");
-    item.append(element("span", `${ligne.quantite} × ${ligne.nom} · ${formaterDH(ligne.sous_total)}`));
-    const bouton = element("button", "Retirer");
-    bouton.type = "button";
-    bouton.setAttribute("aria-label", `Retirer ${ligne.nom}`);
-    bouton.addEventListener("click", async () => {
-      afficherPanier(await appeler(`/paniers/${panier.id}/lignes/${ligne.sku}`, { method: "DELETE" }));
-    });
-    item.append(bouton);
-    liste.append(item);
-  }
+  liste.replaceChildren(...panier.lignes.map(lignePanier));
+  if (panier.lignes.length === 0) liste.append(element("li", "Votre panier est vide. Ajoutez un produit depuis le catalogue."));
+  document.getElementById("nombre-articles").textContent = panier.nombre_articles;
   document.getElementById("sous-total").textContent = formaterDH(panier.sous_total);
+  document.getElementById("frais-livraison").textContent =
+    panier.lignes.length && panier.frais_livraison === 0 ? "Offerte" : formaterDH(panier.frais_livraison);
+  document.getElementById("total").textContent = formaterDH(panier.total);
+  document.getElementById("annuler").disabled = !panier.peut_annuler;
+  document.getElementById("retablir").disabled = !panier.peut_retablir;
+  document.getElementById("ville").value = panier.ville;
+}
+
+function brancherPanier() {
+  const dialogue = document.getElementById("panier");
+  document.getElementById("ouvrir-panier").addEventListener("click", ouvrirPanier);
+  document.getElementById("voir-panier").addEventListener("click", ouvrirPanier);
+  document.getElementById("fermer-panier").addEventListener("click", () => dialogue.close());
+  dialogue.addEventListener("click", (evenement) => {
+    if (evenement.target === dialogue && evenement.clientX < dialogue.getBoundingClientRect().left) dialogue.close();
+  });
+  document.getElementById("annuler-ajout").addEventListener("click", () => agirSurPanier("/annulation", "POST"));
+  document.getElementById("annuler").addEventListener("click", () => agirSurPanier("/annulation", "POST"));
+  document.getElementById("retablir").addEventListener("click", () => agirSurPanier("/retablissement", "POST"));
+  // La ville change les frais : on les recalcule sans attendre la commande.
+  document.getElementById("ville").addEventListener("change", (evenement) =>
+    agirSurPanier("/client", "PUT", { ville: evenement.target.value }));
 }
 
 // --- Catalogue -------------------------------------------------------------------------------
 function carteProduit(produit) {
   const carte = element("li", "", "carte");
+  const image = element("img", "", "photo");
+  image.src = `images/${produit.sku}.jpg`;
+  image.alt = ""; // décorative : le nom du produit suit
+  image.loading = "lazy";
+  image.addEventListener("error", () => image.replaceWith(element("div", "", "photo"))); // pas de photo
+  carte.append(image);
   carte.append(element("h3", produit.nom));
   carte.append(element("p", produit.cooperative ?? "", "cooperative"));
-  carte.append(element("p", formaterDH(produit.prix), "prix"));
-  const libelles = { en_stock: `En stock : ${produit.stock}`, sur_mesure: `Sur mesure · ${produit.delai_livraison_jours} jours`, numerique: "Accès en ligne" };
-  carte.append(element("span", libelles[produit.type], "badge"));
-  const bouton = element("button", "Ajouter au panier");
+  const stockBas = produit.type === "en_stock" && produit.stock > 0 && produit.stock < 5;
+  const libelles = {
+    en_stock: stockBas ? `Plus que ${produit.stock} en stock` : `${produit.stock} en stock`,
+    sur_mesure: `Sur mesure, prêt en ${produit.delai_livraison_jours} jours`,
+    numerique: "Accès en ligne",
+  };
+  carte.append(element("p", produit.disponible ? libelles[produit.type] : "Épuisé", stockBas ? "etat bas" : "etat"));
+  const bouton = element("button", "Ajouter", "bouton");
   bouton.type = "button";
+  bouton.setAttribute("aria-label", `Ajouter ${produit.nom} au panier`);
   bouton.disabled = !produit.disponible;
   bouton.addEventListener("click", async () => {
-    try {
-      const panier = await obtenirPanier();
-      const corps = JSON.stringify({ sku: produit.sku, quantite: 1 });
-      afficherPanier(await appeler(`/paniers/${panier.id}/lignes`, { method: "POST", body: corps }));
-      afficherMessage("message-catalogue", `${produit.nom} ajouté au panier.`);
-    } catch (erreur) {
-      afficherMessage("message-catalogue", erreur.message, true);
-    }
+    const ajoute = await agirSurPanier("/lignes", "POST", { sku: produit.sku, quantite: 1 });
+    if (ajoute) annoncer(`${produit.nom} ajouté au panier.`, true);
+    else annoncer(document.getElementById("message-panier").textContent);
   });
-  carte.append(bouton);
+  const achat = element("div", "", "achat");
+  achat.append(element("span", formaterDH(produit.prix), "prix"), bouton);
+  carte.append(achat);
   return carte;
 }
 
@@ -100,6 +171,9 @@ let derniersFiltres = {};
 
 async function chargerProduits(filtres = derniersFiltres) {
   derniersFiltres = filtres;
+  for (const carreau of document.querySelectorAll(".carreau")) {
+    carreau.setAttribute("aria-pressed", String(carreau.dataset.categorie === filtres.categorie));
+  }
   const parametres = new URLSearchParams();
   if (filtres.q) parametres.set("q", filtres.q);
   if (filtres.categorie) parametres.set("categorie", filtres.categorie);
@@ -108,7 +182,7 @@ async function chargerProduits(filtres = derniersFiltres) {
   try {
     const produits = await appeler(`/produits?${parametres}`);
     document.getElementById("produits").replaceChildren(...produits.map(carteProduit));
-    afficherMessage("message-catalogue", produits.length ? "" : "Aucun produit ne correspond.");
+    afficherMessage("message-catalogue", produits.length ? "" : "Aucun produit ne correspond. Essayez un autre mot ou cliquez sur « Tout afficher ».");
   } catch (erreur) {
     afficherMessage("message-catalogue", erreur.message, true);
   }
@@ -140,6 +214,8 @@ function brancherCommande() {
     const formulaire = new FormData(evenement.target);
     try {
       const panier = await obtenirPanier();
+      const client = { nom: formulaire.get("nom"), email: formulaire.get("email"), ville: formulaire.get("ville") };
+      await appeler(`/paniers/${panier.id}/client`, { method: "PUT", body: JSON.stringify(client) });
       const corps = {
         panier_id: panier.id,
         moyen: formulaire.get("moyen"),
@@ -157,6 +233,12 @@ function brancherCommande() {
 }
 
 function brancherAssistant() {
+  document.getElementById("exemples").addEventListener("click", (evenement) => {
+    if (evenement.target.tagName !== "BUTTON") return;
+    const formulaire = document.getElementById("form-assistant");
+    formulaire.elements.question.value = evenement.target.textContent;
+    formulaire.requestSubmit();
+  });
   document.getElementById("form-assistant").addEventListener("submit", async (evenement) => {
     evenement.preventDefault();
     const zone = document.getElementById("reponse-assistant");
@@ -172,10 +254,26 @@ function brancherAssistant() {
   });
 }
 
-document.getElementById("filtres").addEventListener("submit", (evenement) => {
-  evenement.preventDefault();
-  chargerProduits(Object.fromEntries(new FormData(evenement.target)));
-});
+function brancherFiltres() {
+  const filtres = document.getElementById("filtres");
+  filtres.addEventListener("submit", (evenement) => {
+    evenement.preventDefault();
+    chargerProduits(Object.fromEntries(new FormData(filtres)));
+  });
+  filtres.addEventListener("reset", () => chargerProduits({}));
+  document.getElementById("zellige").addEventListener("click", (evenement) => {
+    const carreau = evenement.target.closest(".carreau");
+    if (!carreau) return;
+    const { q, categorie, prixMax } = filtres.elements;
+    q.value = prixMax.value = "";
+    categorie.value = carreau.dataset.categorie;
+    filtres.requestSubmit();
+    document.getElementById("titre-catalogue").scrollIntoView();
+  });
+}
+
+brancherFiltres();
+brancherPanier();
 brancherCommande();
 brancherAssistant();
 chargerCategories();
