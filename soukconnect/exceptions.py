@@ -29,5 +29,9 @@ class PanierVide(ErreurSoukConnect):
     """On ne peut pas commander un panier vide."""
 
 
+class PaiementRefuse(ErreurSoukConnect):
+    """Le moyen de paiement a refusé le montant : la commande reste en attente."""
+
+
 class TransitionInterdite(ErreurSoukConnect):
     """Le statut actuel de la commande n'autorise pas cette action."""
