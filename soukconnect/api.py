@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query, R
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from soukconnect.actions_panier import AjouterArticle, ChangerQuantite, RetirerArticle
 from soukconnect.catalogue import ProduitIntrouvable
 from soukconnect.categories import Categorie
 from soukconnect.client import Client
@@ -30,6 +31,7 @@ from soukconnect.schemas import (
     PanierDto,
     PanierIn,
     ProduitDto,
+    QuantiteIn,
     QuestionIn,
     ReponseDto,
 )
@@ -98,30 +100,69 @@ def arbre_des_categories(etat: EtatInjecte):
 
 
 # --- Panier ------------------------------------------------------------------------------
+def _panier_dto(panier_id: str, etat: Etat) -> PanierDto:
+    panier = etat.paniers.obtenir(panier_id)
+    frais = etat.service_commande.frais_livraison(panier)
+    return PanierDto.depuis(panier_id, panier, frais, etat.paniers.historique(panier_id))
+
+
 @routeur.post("/paniers", response_model=PanierDto, status_code=201, tags=["panier"])
 def creer_panier(etat: EtatInjecte, corps: PanierIn | None = None):
     corps = corps or PanierIn()
-    identifiant, panier = etat.paniers.creer(Client(corps.nom, corps.email, corps.ville))
-    return PanierDto.depuis(identifiant, panier)
+    identifiant, _ = etat.paniers.creer(Client(corps.nom, corps.email, corps.ville))
+    return _panier_dto(identifiant, etat)
 
 
 @routeur.get("/paniers/{panier_id}", response_model=PanierDto, tags=["panier"])
 def voir_panier(panier_id: str, etat: EtatInjecte):
-    return PanierDto.depuis(panier_id, etat.paniers.obtenir(panier_id))
+    return _panier_dto(panier_id, etat)
 
 
+@routeur.put("/paniers/{panier_id}/client", response_model=PanierDto, tags=["panier"])
+def identifier_client(panier_id: str, corps: PanierIn, etat: EtatInjecte):
+    """Coordonnées du client ; la ville change les frais de livraison."""
+    panier = etat.paniers.obtenir(panier_id)
+    panier.identifier(Client(corps.nom, corps.email, corps.ville))
+    return _panier_dto(panier_id, etat)
+
+
+# Chaque modification passe par l'historique (pattern Command) pour pouvoir être annulée.
 @routeur.post("/paniers/{panier_id}/lignes", response_model=PanierDto, tags=["panier"])
 def ajouter_au_panier(panier_id: str, ligne: LigneIn, etat: EtatInjecte):
     panier = etat.paniers.obtenir(panier_id)
-    panier.ajouter(etat.catalogue.catalogue.trouver(ligne.sku), ligne.quantite)
-    return PanierDto.depuis(panier_id, panier)
+    produit = etat.catalogue.catalogue.trouver(ligne.sku)
+    etat.paniers.historique(panier_id).executer(AjouterArticle(panier, produit, ligne.quantite))
+    return _panier_dto(panier_id, etat)
+
+
+@routeur.put("/paniers/{panier_id}/lignes/{sku}", response_model=PanierDto, tags=["panier"])
+def changer_quantite(panier_id: str, sku: str, corps: QuantiteIn, etat: EtatInjecte):
+    panier = etat.paniers.obtenir(panier_id)
+    produit = etat.catalogue.catalogue.trouver(sku)
+    etat.paniers.historique(panier_id).executer(ChangerQuantite(panier, produit, corps.quantite))
+    return _panier_dto(panier_id, etat)
 
 
 @routeur.delete("/paniers/{panier_id}/lignes/{sku}", response_model=PanierDto, tags=["panier"])
 def retirer_du_panier(panier_id: str, sku: str, etat: EtatInjecte):
     panier = etat.paniers.obtenir(panier_id)
-    panier.retirer(etat.catalogue.catalogue.trouver(sku))
-    return PanierDto.depuis(panier_id, panier)
+    produit = etat.catalogue.catalogue.trouver(sku)
+    etat.paniers.historique(panier_id).executer(RetirerArticle(panier, produit))
+    return _panier_dto(panier_id, etat)
+
+
+@routeur.post("/paniers/{panier_id}/annulation", response_model=PanierDto, tags=["panier"])
+def annuler_action(panier_id: str, etat: EtatInjecte):
+    """Défait la dernière action ; sans effet s'il n'y a rien à annuler."""
+    etat.paniers.historique(panier_id).annuler()
+    return _panier_dto(panier_id, etat)
+
+
+@routeur.post("/paniers/{panier_id}/retablissement", response_model=PanierDto, tags=["panier"])
+def retablir_action(panier_id: str, etat: EtatInjecte):
+    """Refait la dernière action annulée ; sans effet s'il n'y en a pas."""
+    etat.paniers.historique(panier_id).retablir()
+    return _panier_dto(panier_id, etat)
 
 
 # --- Commandes ---------------------------------------------------------------------------
@@ -131,6 +172,7 @@ def passer_commande(corps: CommandeIn, etat: EtatInjecte):
     details = {"numero_carte": corps.numero_carte or "", "telephone": corps.telephone or ""}
     moyen = etat.paiements.creer(corps.moyen, details)  # Factory
     commande = etat.service_commande.passer_commande(panier, moyen)  # Facade
+    etat.paniers.historique(corps.panier_id).vider()
     return CommandeDto.depuis(commande)
 
 

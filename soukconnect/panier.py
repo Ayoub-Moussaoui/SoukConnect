@@ -38,6 +38,10 @@ class Panier:
     def client(self) -> Client:
         return self._client
 
+    def identifier(self, client: Client) -> None:
+        """Le visiteur donne ses coordonnées : le panier garde ses articles."""
+        self._client = client
+
     @property
     def lignes(self) -> tuple[LignePanier, ...]:
         return tuple(self._lignes.values())
@@ -76,6 +80,10 @@ class Panier:
 
     def sous_total(self) -> Decimal:
         return sum((ligne.sous_total() for ligne in self._lignes.values()), Decimal("0"))
+
+    def poids_kg(self) -> Decimal:
+        poids = (ligne.produit.poids_kg * ligne.quantite for ligne in self._lignes.values())
+        return sum(poids, Decimal("0"))
 
     def est_vide(self) -> bool:
         return not self._lignes

@@ -110,6 +110,62 @@ def test_404_panier_inconnu(client):
     assert client.get("/api/v1/paniers/inexistant").status_code == 404
 
 
+def test_changer_quantite_puis_annuler_et_retablir(client):
+    panier_id = nouveau_panier(client, ("ARG-250", 1))
+    chemin = f"/api/v1/paniers/{panier_id}"
+    assert (
+        client.put(f"{chemin}/lignes/ARG-250", json={"quantite": 3}).json()["sous_total"] == 44970
+    )
+    annule = client.post(f"{chemin}/annulation").json()
+    assert (annule["nombre_articles"], annule["peut_retablir"]) == (1, True)
+    retabli = client.post(f"{chemin}/retablissement").json()
+    assert (retabli["nombre_articles"], retabli["peut_retablir"]) == (3, False)
+
+
+def test_annuler_un_retrait_remet_la_ligne(client):
+    panier_id = nouveau_panier(client, ("ARG-250", 2))
+    client.delete(f"/api/v1/paniers/{panier_id}/lignes/ARG-250")
+    panier = client.post(f"/api/v1/paniers/{panier_id}/annulation").json()
+    assert panier["nombre_articles"] == 2
+
+
+def test_annuler_sans_action_est_sans_effet(client):
+    panier = client.post(f"/api/v1/paniers/{nouveau_panier(client)}/annulation").json()
+    assert (panier["lignes"], panier["peut_annuler"]) == ([], False)
+
+
+def test_409_changer_quantite_au_dela_du_stock(client):
+    panier_id = nouveau_panier(client, ("TAP-01", 1))
+    reponse = client.put(f"/api/v1/paniers/{panier_id}/lignes/TAP-01", json={"quantite": 4})
+    assert reponse.status_code == 409
+    assert client.get(f"/api/v1/paniers/{panier_id}").json()["nombre_articles"] == 1
+
+
+@pytest.mark.parametrize(("ville", "frais"), [("Rabat", 2500), ("Settat", 3500)])
+def test_les_frais_annonces_sont_ceux_de_la_commande(client, ville, frais):
+    panier_id = nouveau_panier(client, ("ARG-310", 1))
+    corps = {"nom": "Salma", "email": "salma@example.ma", "ville": ville}
+    panier = client.put(f"/api/v1/paniers/{panier_id}/client", json=corps).json()
+    assert (panier["frais_livraison"], panier["total"]) == (frais, 8900 + frais)
+    commande = client.post(
+        "/api/v1/commandes", json={"panier_id": panier_id, "moyen": "livraison"}
+    ).json()
+    assert (commande["frais_livraison"], commande["total"]) == (frais, 8900 + frais)
+
+
+def test_400_email_du_client_invalide(client):
+    corps = {"nom": "Salma", "email": "salma", "ville": "Rabat"}
+    reponse = client.put(f"/api/v1/paniers/{nouveau_panier(client)}/client", json=corps)
+    assert reponse.status_code == 400
+
+
+def test_une_commande_vide_l_historique_du_panier(client):
+    panier_id = nouveau_panier(client, ("ARG-310", 1))
+    client.post("/api/v1/commandes", json={"panier_id": panier_id, "moyen": "livraison"})
+    panier = client.get(f"/api/v1/paniers/{panier_id}").json()
+    assert (panier["total"], panier["peut_annuler"]) == (0, False)
+
+
 # --- Commandes ---------------------------------------------------------------------------
 def test_201_passer_commande_par_carte(client):
     panier_id = nouveau_panier(client, ("ARG-250", 2), ("POT-12", 1))
@@ -202,3 +258,8 @@ def test_l_interface_web_est_servie_a_la_racine(client):
 
 def test_la_documentation_openapi_est_generee(client):
     assert "/api/v1/commandes" in client.get("/openapi.json").json()["paths"]
+
+
+def test_chaque_produit_a_sa_photo(client):
+    for produit in client.get("/api/v1/produits").json():
+        assert client.get(f"/images/{produit['sku']}.jpg").status_code == 200, produit["sku"]

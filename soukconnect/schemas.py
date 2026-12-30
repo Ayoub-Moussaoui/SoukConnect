@@ -10,6 +10,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from soukconnect.actions_panier import Historique
 from soukconnect.commande import Commande
 from soukconnect.panier import Panier
 from soukconnect.produit import Produit, ProduitEnStock, ProduitNumerique
@@ -63,6 +64,10 @@ class PanierIn(BaseModel):
     ville: str = "Casablanca"
 
 
+class QuantiteIn(BaseModel):
+    quantite: int = Field(ge=1, le=99)
+
+
 class LigneIn(BaseModel):
     sku: str
     quantite: int = Field(default=1, ge=1, le=99)
@@ -81,9 +86,16 @@ class PanierDto(BaseModel):
     lignes: list[LignePanierDto]
     nombre_articles: int
     sous_total: int
+    frais_livraison: int
+    total: int
+    ville: str
+    peut_annuler: bool
+    peut_retablir: bool
 
     @classmethod
-    def depuis(cls, identifiant: str, panier: Panier) -> PanierDto:
+    def depuis(
+        cls, identifiant: str, panier: Panier, frais: Decimal, historique: Historique
+    ) -> PanierDto:
         lignes = [
             LignePanierDto(
                 sku=ligne.produit.sku,
@@ -99,6 +111,11 @@ class PanierDto(BaseModel):
             lignes=lignes,
             nombre_articles=panier.nombre_articles(),
             sous_total=centimes(panier.sous_total()),
+            frais_livraison=centimes(frais),
+            total=centimes(panier.sous_total() + frais),
+            ville=panier.client.ville,
+            peut_annuler=historique.peut_annuler(),
+            peut_retablir=historique.peut_retablir(),
         )
 
 

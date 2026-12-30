@@ -6,7 +6,7 @@ Les produits en stock sont expédiés sous 24 heures ouvrées et livrés en 3 jo
 
 ## Frais de livraison
 
-La livraison coûte 35 DH par commande. Elle est offerte au-delà de 500 DH d'achat. Les ateliers en ligne et les guides numériques ne sont pas expédiés : aucun frais de livraison ne s'applique.
+La livraison coûte 35 DH par commande. Casablanca et Rabat : 25 DH de frais de livraison. Elle est offerte au-delà de 500 DH d'achat. Les ateliers en ligne et les guides numériques ne sont pas expédiés : aucun frais de livraison ne s'applique.
 
 ## Suivi du colis
 
