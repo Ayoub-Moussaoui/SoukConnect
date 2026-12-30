@@ -85,7 +85,6 @@ Recherche des passages par TF-IDF dans `donnees/faq/`, puis réponse extractive 
 - Pas d'authentification réelle : l'en-tête `X-Client-Email` simule l'identité.
 - Annuler une commande payée libère le stock mais ne déclenche pas de remboursement.
 - L'API applique le tarif de livraison standard ; `LivraisonParVille` et les codes promo existent dans le domaine, sans être encore proposés à l'écran.
-- Analyse SonarQube Cloud prête dans la CI, active dès que le secret `SONAR_TOKEN` est défini.
 - Accès concurrents au stock non protégés (une base ferait la réservation dans une transaction).
 
 ## Structure
