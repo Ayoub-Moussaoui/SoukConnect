@@ -4,7 +4,7 @@ import sys
 from decimal import Decimal
 
 import soukconnect
-from soukconnect.outils import formater_prix
+from soukconnect.outils import formater_prix, mots_normalises
 
 
 def test_version_de_python_suffisante():
@@ -21,3 +21,7 @@ def test_formater_prix_en_dirhams():
 
 def test_formater_prix_avec_separateur_de_milliers():
     assert formater_prix(Decimal("1249.5")) == "1 249,50 DH"
+
+
+def test_mots_normalises_sans_accents_ni_majuscules():
+    assert mots_normalises("L'Huile d'Argan, Théière") == ["l", "huile", "d", "argan", "theiere"]
