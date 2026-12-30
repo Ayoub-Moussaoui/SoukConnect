@@ -39,3 +39,14 @@ class CodePromo:
                 f"Le code {self.code} exige un minimum de {formater_prix(self.montant_minimum)}"
             )
         return arrondir(sous_total * self.pourcentage / 100)
+
+
+class RemiseCodePromo:
+    """Adaptateur : présente un code promo comme une PolitiqueRemise (Strategy, TP3)."""
+
+    def __init__(self, code: CodePromo, aujourd_hui: date):
+        self._code = code
+        self._aujourd_hui = aujourd_hui
+
+    def appliquer(self, montant: Decimal) -> Decimal:
+        return montant - self._code.remise(montant, self._aujourd_hui)
